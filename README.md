@@ -10,7 +10,7 @@ Plain ES modules and CSS, with no dependencies and no build step. Each tool incl
 - [js/](js/):
   - `page.js`, `topbar.js`: the top bar, dialogs and keyboard shortcuts list, and what makes them work
   - `tools.js`: every tool in the suite, for the links between them
-  - `icons.js`: the icons
+  - `icons.js`: the icons, mostly from [Obra Icons](https://icons.obra.studio) ([license](LICENSE-obra-icons.md))
   - `dom.js`: control helpers (sliders, color fields, inspector groups)
   - `menus.js`, `theme.js`, `output.js`: menus, light and dark theme, export, clipboard and toasts
   - `designs.js`, `designs-storage.js`, `names.js`: saved designs, autosave, saved palettes and placeholder names

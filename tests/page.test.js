@@ -10,7 +10,7 @@ const page = (c = config) => topbarHTML(c).join('') + dialogsHTML(c);
 test('an icon has its shapes, its class and the right view box', () => {
   assert.equal(icon('plus'), `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.plus}</svg>`);
   assert.match(icon('chevron', 'chev'), /^<svg class="chev" /);
-  assert.match(icon('github'), /viewBox="0 0 16 16"/);
+  assert.match(icon('grip'), /viewBox="6 4 12 16"/);
   assert.throws(() => icon('nope'), /nope/);
   assert.throws(() => icon('toString'));
 });

@@ -78,10 +78,9 @@ a:hover, a:focus { color: var(--select); text-decoration: underline; }
 
 /* Icons */
 .btn svg, .tool svg, .mini svg, summary svg {
-  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;
   stroke-linecap: round; stroke-linejoin: round; flex: none;
 }
-svg .dots { stroke-width: 2.6; }
 svg.chev { width: 14px; height: 14px; transition: transform var(--slow) var(--ease); }
 
 /* Buttons */
@@ -196,7 +195,7 @@ kbd {
   border: 0; border-radius: 6px; background: none; cursor: pointer; text-align: left;
 }
 .layer-select:hover { background: var(--hover-soft); }
-.grip { width: 10px; height: 16px; flex: none; fill: #6b7787; cursor: grab; }
+.grip { width: 10px; height: 16px; flex: none; stroke: #6b7787; stroke-linecap: round; cursor: grab; }
 .swatches { display: flex; width: 44px; height: 14px; border-radius: 3px; overflow: hidden; flex: none; }
 .swatches i { flex: 1; }
 .layer-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -285,7 +284,7 @@ input[type="color"] { width: 32px; height: 30px; padding: 0; border: 1px solid v
 .pal-apply .pal-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 18px; }
 .pal-del { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; }
 .pal-new { justify-content: center; align-items: center; flex-direction: row; color: var(--muted); border-style: dashed; }
-.pal-new svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pal-new svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .row.icon-row { align-items: center; gap: 6px; }
 
 .muted { color: var(--muted-2); }

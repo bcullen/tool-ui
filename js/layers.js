@@ -3,7 +3,7 @@
 // from the canvas and the export.
 import { icon } from './icons.js';
 
-const GRIP = '<svg class="grip" viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
+const GRIP = icon('grip', 'grip');
 const EYE = icon('eye');
 const EYE_OFF = icon('eye-off');
 
