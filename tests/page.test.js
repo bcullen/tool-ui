@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ICONS, icon } from '../js/icons.js';
-import { topbarHTML, dialogsHTML } from '../js/page.js';
+import { topbarHTML, appLinksHTML, dialogsHTML } from '../js/page.js';
 import { TOOLS } from '../js/tools.js';
 
 const config = { tool: 'furl', noun: 'ribbon', exportNote: 'A note.', shortcuts: [['⇧ ⌘ Z', 'Redo']] };
-const page = (c = config) => topbarHTML(c).join('') + dialogsHTML(c);
+const page = (c = config) => topbarHTML(c).join('') + appLinksHTML(c) + dialogsHTML(c);
 
 test('an icon has its shapes, its class and the right view box', () => {
   assert.equal(icon('plus'), `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.plus}</svg>`);
@@ -15,10 +15,11 @@ test('an icon has its shapes, its class and the right view box', () => {
   assert.throws(() => icon('toString'));
 });
 
-test('a tool’s top bar has its own name and links to every other tool', () => {
+test('a tool’s page has its own name in the top bar, and links to every other tool in the sidebar', () => {
   for (const { id, name } of TOOLS) {
     const html = page({ ...config, tool: id });
     assert.ok(html.includes(`<h1>${name}</h1>`));
+    assert.doesNotMatch(topbarHTML({ ...config, tool: id }).join(''), /app-link/);
     assert.deepEqual([...html.matchAll(/class="app-link" href="([^"]+)"/g)].map((m) => m[1]), TOOLS.filter((t) => t.id !== id).map((t) => t.href));
   }
   assert.throws(() => page({ ...config, tool: 'unlisted' }), /unlisted/);

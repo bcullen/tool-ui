@@ -8,7 +8,7 @@ Plain ES modules and CSS, with no dependencies and no build step. Each tool incl
 
 - [css/base.css](css/base.css): theme colors, page layout, controls, menus and dialogs.
 - [js/](js/):
-  - `page.js`, `topbar.js`: the top bar, dialogs and keyboard shortcuts list, and what makes them work
+  - `page.js`, `topbar.js`: the top bar, links to the other tools, dialogs and keyboard shortcuts list, and what makes them work
   - `tools.js`: every tool in the suite, for the links between them
   - `icons.js`: the icons, mostly from [Obra Icons](https://icons.obra.studio) ([license](LICENSE-obra-icons.md))
   - `dom.js`: control helpers (sliders, color fields, inspector groups)
@@ -19,7 +19,7 @@ Plain ES modules and CSS, with no dependencies and no build step. Each tool incl
   - `link.js`, `sanitize.js`: share links and checking untrusted input
   - `points.js`: flipping and rotating lists of points
 
-The modules find their elements by id. `page.js` builds the top bar and dialogs, but the tool rail, canvas and sidebar are in each tool's own `index.html`, so copy those from Mandrel or Furl.
+The modules find their elements by id. `page.js` builds the top bar, the links to the other tools and the dialogs, but the tool rail, canvas and sidebar are in each tool's own `index.html`, so copy those from Mandrel or Furl.
 
 Nothing here may import from outside this repo.
 
@@ -32,7 +32,7 @@ git submodule add -b main https://github.com/bcullen/tool-ui.git tool-ui
 Then:
 
 1. Add the tool to `js/tools.js` here. The other tools link to it once they update their pin.
-2. In its page, link `tool-ui/css/base.css` and put an empty `<header class="topbar"></header>` where the top bar goes. Buttons of the tool's own can go inside; they end up after **Randomize all**.
+2. In its page, link `tool-ui/css/base.css` and put an empty `<header class="topbar"></header>` where the top bar goes. Buttons of the tool's own can go inside; they end up after **Randomize all**. The links to the other tools go after the sidebar's credit, `<p class="madeby">`.
 3. Load its main script from the `<head>` with `blocking="render"`, so the page doesn't appear before the top bar is built. Browsers without support for that show it a moment later.
 4. In that script, call `buildPage` (`js/page.js`) before anything else, then `initTopbar` (`js/topbar.js`). Furl's `js/page.js` and `js/topbar.js` are short examples.
 

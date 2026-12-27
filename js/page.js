@@ -1,5 +1,6 @@
-// The markup every tool's page has in common: the top bar, the dialogs and the toast area. A page only
-// needs an empty <header class="topbar">. topbar.js and designs.js make it all work.
+// The markup every tool's page has in common: the top bar, the links to the other tools, the
+// dialogs and the toast area. A page only needs an empty <header class="topbar"> and a .madeby credit.
+// topbar.js and designs.js make it all work.
 import { icon, fillIcons } from './icons.js';
 import { TOOLS } from './tools.js';
 
@@ -14,14 +15,11 @@ export const DESIGN_KEYS = [
 export function topbarHTML({ tool, exportNote }) {
   const me = TOOLS.find((t) => t.id === tool);
   if (!me) throw new Error(`“${tool}” isn’t listed in tools.js`);
-  const links = TOOLS.filter((t) => t !== me)
-    .map((t) => `<a class="app-link" href="${t.href}" title="${t.title}">${t.name}</a>`).join('\n');
   return [`
     <div class="brand">
       <img src="favicon.svg" width="22" height="22" alt="">
       <h1>${me.name}</h1>
     </div>
-    ${links}
     <div class="menu-wrap">
       <button id="designs-btn" class="btn ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="designs-menu" title="Save and open designs">
         <span id="design-name"></span>
@@ -62,6 +60,17 @@ export function topbarHTML({ tool, exportNote }) {
       </div>
     </div>
   `];
+}
+
+/** Links to every other tool, for the end of the sidebar. */
+export function appLinksHTML({ tool }) {
+  const links = TOOLS.filter((t) => t.id !== tool).map((t) => `
+    <a class="app-link" href="${t.href}">
+      <img src="${t.href}favicon.svg" width="36" height="36" alt="">
+      <span><strong>${t.name}</strong><span class="app-about">${t.title}</span></span>
+    </a>`);
+  return `<nav class="app-links" aria-label="Other tools">${links.join('')}
+  </nav>`;
 }
 
 const dialogHead = (id, title) => `
@@ -129,13 +138,15 @@ export function dialogsHTML({ noun, shortcuts }) {
  * - `noun`: what it calls the things in Layers, such as 'bundle'
  * - `exportNote`: the note in the Export menu
  * - `shortcuts`: its keyboard shortcuts, as [keys separated by spaces, what they do]
- * Anything already in the page's top bar is kept, after Randomize all.
+ * Anything already in the page's top bar is kept, after Randomize all. The links to the other tools go
+ * after the credit (.madeby).
  */
 export function buildPage(config) {
   const bar = document.querySelector('.topbar');
   const [start, end] = topbarHTML(config);
   bar.insertAdjacentHTML('afterbegin', start);
   bar.insertAdjacentHTML('beforeend', end);
+  document.querySelector('.madeby').insertAdjacentHTML('afterend', appLinksHTML(config));
   document.body.insertAdjacentHTML('beforeend', dialogsHTML(config));
   fillIcons(document);
 }
