@@ -8,6 +8,9 @@ Plain ES modules and CSS, with no dependencies and no build step. Each tool incl
 
 - [css/base.css](css/base.css): theme colors, page layout, controls, menus and dialogs.
 - [js/](js/):
+  - `page.js`, `topbar.js`: the top bar, dialogs and keyboard shortcuts list, and what makes them work
+  - `tools.js`: every tool in the suite, for the links between them
+  - `icons.js`: the icons
   - `dom.js`: control helpers (sliders, color fields, inspector groups)
   - `menus.js`, `theme.js`, `output.js`: menus, light and dark theme, export, clipboard and toasts
   - `designs.js`, `designs-storage.js`, `names.js`: saved designs, autosave, saved palettes and placeholder names
@@ -16,7 +19,7 @@ Plain ES modules and CSS, with no dependencies and no build step. Each tool incl
   - `link.js`, `sanitize.js`: share links and checking untrusted input
   - `points.js`: flipping and rotating lists of points
 
-The modules find their elements by id, so a tool's page needs the markup they expect. Mandrel's and Furl's `index.html` are the examples to copy.
+The modules find their elements by id. `page.js` builds the top bar and dialogs, but the tool rail, canvas and sidebar are in each tool's own `index.html`, so copy those from Mandrel or Furl.
 
 Nothing here may import from outside this repo.
 
@@ -26,7 +29,16 @@ Nothing here may import from outside this repo.
 git submodule add -b main https://github.com/bcullen/tool-ui.git tool-ui
 ```
 
-Then link `tool-ui/css/base.css` in the page and import from `./tool-ui/js/`. The submodule URL must be `https://` and this repo must stay public, or GitHub Pages can't build the tools.
+Then:
+
+1. Add the tool to `js/tools.js` here. The other tools link to it once they update their pin.
+2. In its page, link `tool-ui/css/base.css` and put an empty `<header class="topbar"></header>` where the top bar goes. Buttons of the tool's own can go inside; they end up after **Randomize all**.
+3. Load its main script from the `<head>` with `blocking="render"`, so the page doesn't appear before the top bar is built. Browsers without support for that show it a moment later.
+4. In that script, call `buildPage` (`js/page.js`) before anything else, then `initTopbar` (`js/topbar.js`). Furl's `js/page.js` and `js/topbar.js` are short examples.
+
+For a shared icon, write `<svg data-icon="close"></svg>` in the page, or call `icon('close')` in a script.
+
+The submodule URL must be `https://` and this repo must stay public, or GitHub Pages can't build the tools.
 
 ## Change it
 

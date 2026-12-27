@@ -1,8 +1,9 @@
 // Saved designs: the Designs menu (Save, Save as, Open), the Saved designs dialog, Randomize all
 // and opening shared designs, which both offer to save first. The name of the design you're working
-// on is shown in the top bar. Both apps' pages have the same markup for these.
+// on is shown in the top bar. The markup for these is in page.js.
 import { toast } from './output.js';
 import { $ } from './dom.js';
+import { icon } from './icons.js';
 import { placeholderName } from './names.js';
 
 // What the app passes to initDesigns: `prefix` (of its storage keys), `store`, `storage`,
@@ -118,8 +119,8 @@ function renderDesignsList() {
     info.append(strong, meta);
     const open = button('Open', 'btn', () => openDesign(name));
     open.disabled = !d;
-    const rename = iconButton('Rename', '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', () => renameDesign(name));
-    const del = iconButton('Delete', '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', () => deleteDesign(name));
+    const rename = iconButton('Rename', 'pencil', () => renameDesign(name));
+    const del = iconButton('Delete', 'trash', () => deleteDesign(name));
     li.append(d ? thumbnail(d) : document.createElement('span'), info, open, rename, del);
     return li;
   }));
@@ -134,11 +135,11 @@ function button(label, cls, onClick) {
   return b;
 }
 
-function iconButton(label, path, onClick) {
+function iconButton(label, iconName, onClick) {
   const b = button('', 'mini', onClick);
   b.title = label;
   b.setAttribute('aria-label', label);
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  b.innerHTML = icon(iconName);
   return b;
 }
 

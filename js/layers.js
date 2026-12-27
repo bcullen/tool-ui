@@ -1,9 +1,11 @@
 // The list of layers in the sidebar, topmost first. Click a row to select it, drag it (or Alt+↑/↓) to
 // change what's drawn on top, double-click its name (or F2) to rename it, and use the eye to hide it
 // from the canvas and the export.
+import { icon } from './icons.js';
+
 const GRIP = '<svg class="grip" viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
-const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>';
+const EYE = icon('eye');
+const EYE_OFF = icon('eye-off');
 
 /**
  * Runs the list in the element `list`. `items(design)` is the design's array of layers, in drawing

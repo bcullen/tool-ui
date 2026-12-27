@@ -3,6 +3,7 @@
 import { listPalettes, savePalette, deletePalette } from './designs-storage.js';
 import { toast } from './output.js';
 import { $, requestSync } from './dom.js';
+import { icon } from './icons.js';
 
 // Saved palettes, read from storage once and again after each save or delete (not on every sync).
 let savedCache = null;
@@ -56,14 +57,14 @@ export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
           del.className = 'mini pal-del';
           del.title = `Delete saved palette “${p.name}”`;
           del.setAttribute('aria-label', del.title);
-          del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+          del.innerHTML = icon('close');
           wrap.append(del);
         }
         return wrap;
       });
       const add = document.createElement('div');
       add.className = 'pal';
-      add.innerHTML = `<button type="button" class="pal-apply pal-new" id="palette-save" title="Save this ${noun}’s colors (and the background) as a palette in this browser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Save as palette</button>`;
+      add.innerHTML = `<button type="button" class="pal-apply pal-new" id="palette-save" title="Save this ${noun}’s colors (and the background) as a palette in this browser">${icon('plus')}Save as palette</button>`;
       grid.replaceChildren(...tiles, add);
       if (focusName) grid.querySelector(`.pal[data-name="${CSS.escape(focusName)}"] .pal-apply`)?.focus();
     }
