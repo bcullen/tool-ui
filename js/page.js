@@ -69,7 +69,8 @@ export function appLinksHTML({ tool }) {
       <img src="${t.href}favicon.svg" width="36" height="36" alt="">
       <span><strong>${t.name}</strong><span class="app-about">${t.title}</span></span>
     </a>`);
-  return `<nav class="app-links" aria-label="Other tools">${links.join('')}
+  return `<nav class="app-links" aria-labelledby="app-links-title">
+    <h2 id="app-links-title" class="mono">Other tools</h2>${links.join('')}
   </nav>`;
 }
 
