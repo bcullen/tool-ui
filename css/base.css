@@ -290,7 +290,7 @@ input[type="color"] { width: 32px; height: 30px; padding: 0; border: 1px solid v
 .muted { color: var(--muted-2); }
 .small { font-size: 12px; margin: 0; }
 p.small { margin: 0; }
-.madeby { color: var(--muted); font-size: 12px; margin: 0; padding: 14px; text-align: center; border-top: 1px solid var(--line-soft); background: var(--panel-2); }
+.madeby { color: var(--muted); font-size: 12px; margin: 0; padding: 14px; border-top: 1px solid var(--line-soft); background: var(--panel-2); }
 .madeby .gh-link, .madeby .gh-link:visited { display: inline-block; vertical-align: middle; color: var(--muted); }
 .madeby .gh-link:hover, .madeby .gh-link:focus-visible { color: var(--ink); }
 
