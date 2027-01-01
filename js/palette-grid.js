@@ -1,9 +1,11 @@
 // A grid of palettes, built-in and saved, that apply with one click, and Save as palette, which adds
-// one. Saved palettes are shared by the apps.
+// one. Saved palettes are shared by the apps. A page that has a #palette-import-form also gets Import
+// colors, which takes a list of hex values.
 import { listPalettes, savePalette, deletePalette } from './designs-storage.js';
 import { toast } from './output.js';
 import { $, requestSync } from './dom.js';
 import { icon } from './icons.js';
+import { parseColors } from './palettes.js';
 
 // Saved palettes, read from storage once and again after each save or delete (not on every sync).
 let savedCache = null;
@@ -18,10 +20,12 @@ export const withSaved = (builtin) => [
 
 /**
  * Runs the grid. `noun` is the thing whose colors are saved, `getColors()` its colors (null when
- * nothing is selected) and `apply(palette)` puts a palette on it. Returns `sync(colors)`.
+ * nothing is selected) and `apply(palette)` puts a palette on it, using at most `maxColors` of its
+ * colors. Returns `sync(colors)`.
  */
-export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
+export function createPaletteGrid({ store, builtin, noun, getColors, apply, maxColors = Infinity }) {
   const grid = $('palette-grid');
+  const importForm = $('palette-import-form');
   let lastGridSig = '';
   const all = () => withSaved(builtin);
 
@@ -65,7 +69,14 @@ export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
       const add = document.createElement('div');
       add.className = 'pal';
       add.innerHTML = `<button type="button" class="pal-apply pal-new" id="palette-save" title="Save this ${noun}’s colors (and the background) as a palette in this browser">${icon('plus')}Save as palette</button>`;
-      grid.replaceChildren(...tiles, add);
+      const extras = [add];
+      if (importForm) {
+        const imp = document.createElement('div');
+        imp.className = 'pal';
+        imp.innerHTML = `<button type="button" class="pal-apply pal-new" id="palette-import" title="Paste hex values to use on this ${noun} or save as a palette">${icon('plus')}Import colors</button>`;
+        extras.push(imp);
+      }
+      grid.replaceChildren(...tiles, ...extras);
       if (focusName) grid.querySelector(`.pal[data-name="${CSS.escape(focusName)}"] .pal-apply`)?.focus();
     }
     for (const tile of grid.querySelectorAll('.pal[data-name]')) {
@@ -79,6 +90,7 @@ export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
   const showForm = (open) => {
     form.hidden = !open;
     if (open) {
+      if (importForm) importForm.hidden = true;
       const current = matching(getColors() || []);
       $('palette-name').value = current?.saved ? current.name : '';
       $('palette-name').focus();
@@ -89,6 +101,7 @@ export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
     const tile = e.target.closest('.pal');
     if (!tile) return;
     if (e.target.closest('#palette-save')) { showForm(true); return; }
+    if (e.target.closest('#palette-import')) { showImport(true); return; }
     const pal = all().find((p) => p.name === tile.dataset.name && String(p.saved) === tile.dataset.saved);
     if (!pal) return;
     if (e.target.closest('.pal-del')) {
@@ -104,23 +117,86 @@ export function createPaletteGrid({ store, builtin, noun, getColors, apply }) {
   $('palette-name').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
   });
+
+  const retry = (input, msg) => { toast(msg, 'error'); input.focus(); };
+  /** Save `colors` under the name in `input`. Returns false, with the reason shown, when it can't. */
+  function saveAs(input, bg, colors) {
+    const name = input.value.trim();
+    if (!name) { retry(input, 'Enter a palette name'); return false; }
+    if (builtin.some((p) => p.name === name)) { retry(input, `“${name}” is a built-in palette; pick another name`); return false; }
+    if (listPalettes().some((p) => p.name === name) && !confirm(`Overwrite saved palette “${name}”?`)) { input.focus(); return false; }
+    if (!savePalette(name, { bg, colors })) return false;
+    savedChanged();
+    toast(`Saved palette “${name}”`);
+    return true;
+  }
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const colors = getColors();
-    const input = $('palette-name');
-    const name = input.value.trim();
-    const retry = (msg) => { toast(msg, 'error'); input.focus(); };
     if (!colors) return;
-    if (!name) { retry('Enter a palette name'); return; }
-    if (builtin.some((p) => p.name === name)) { retry(`“${name}” is a built-in palette; pick another name`); return; }
-    if (listPalettes().some((p) => p.name === name) && !confirm(`Overwrite saved palette “${name}”?`)) { input.focus(); return; }
     const { background } = store.getDesign().canvas;
-    if (savePalette(name, { bg: background === 'transparent' ? null : background, colors: colors.slice() })) {
-      showForm(false);
-      savedChanged();
-      toast(`Saved palette “${name}”`);
-    }
+    if (saveAs($('palette-name'), background === 'transparent' ? null : background, colors.slice())) showForm(false);
   });
+
+  const hexes = $('palette-import-hexes');
+  const showPreview = () => {
+    const { colors } = parseColors(hexes.value);
+    const preview = $('palette-import-preview');
+    preview.hidden = !colors.length;
+    preview.innerHTML = colors.map((c) => `<i style="background:${c}"></i>`).join('');
+  };
+  function showImport(open) {
+    importForm.hidden = !open;
+    if (!open) return;
+    showForm(false);
+    hexes.value = '';
+    $('palette-import-name').value = '';
+    showPreview();
+    hexes.focus();
+  }
+  /** The typed colors, or null, with the reason shown, when there are none or some can't be read. */
+  function importedColors() {
+    const { colors, invalid } = parseColors(hexes.value);
+    if (invalid.length) {
+      const more = invalid.length > 3 ? ` and ${invalid.length - 3} more` : '';
+      retry(hexes, `Not hex colors: ${invalid.slice(0, 3).map((w) => w.slice(0, 20)).join(', ')}${more}`);
+      return null;
+    }
+    if (!colors.length) { retry(hexes, 'Enter some hex colors, such as #f6c445 #e4572e'); return null; }
+    return colors;
+  }
+  function applyImport() {
+    const colors = importedColors();
+    if (!colors) return;
+    apply({ name: '', bg: null, colors });
+    showImport(false);
+    $('palette-import')?.focus();
+    if (colors.length > maxColors) toast(`Used the first ${maxColors} of ${colors.length} colors, the most a ${noun} can have`);
+  }
+  function saveImport() {
+    const colors = importedColors();
+    if (!colors || !saveAs($('palette-import-name'), null, colors)) return;
+    showImport(false);
+    $('palette-import')?.focus();
+  }
+  if (importForm) {
+    hexes.addEventListener('input', showPreview);
+    importForm.addEventListener('submit', (e) => e.preventDefault());
+    $('palette-import-apply').addEventListener('click', applyImport);
+    $('palette-import-save').addEventListener('click', saveImport);
+    $('palette-import-cancel').addEventListener('click', () => { showImport(false); $('palette-import')?.focus(); });
+    importForm.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        $('palette-import-cancel').click();
+      } else if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.target.closest('button')) {
+        e.preventDefault();
+        if (e.target === hexes) applyImport(); else saveImport();
+      }
+    });
+  }
 
   return sync;
 }

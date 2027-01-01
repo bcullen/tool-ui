@@ -9,6 +9,21 @@ export const PALETTES = [
   { name: 'Midnight', bg: '#1b1b2f', colors: ['#ffd166', '#ef8354', '#ee4266', '#9b5de5', '#00bbf9', '#00f5d4'] },
 ];
 
+/**
+ * The colors in typed or pasted text: hex values, with or without a #, of 6 digits or 3, with spaces,
+ * commas or line breaks between them. `invalid` lists whatever isn't one.
+ */
+export function parseColors(text) {
+  const colors = [];
+  const invalid = [];
+  for (const word of text.split(/[\s,;]+/).filter(Boolean)) {
+    const hex = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(word)?.[1].toLowerCase();
+    if (!hex) invalid.push(word);
+    else colors.push(`#${hex.length === 3 ? hex.replace(/./g, '$&$&') : hex}`);
+  }
+  return { colors, invalid };
+}
+
 export function paletteByName(name) {
   return PALETTES.find((p) => p.name === name) || PALETTES[0];
 }

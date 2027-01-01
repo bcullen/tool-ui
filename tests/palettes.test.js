@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PALETTES, extendColors } from '../js/palettes.js';
+import { PALETTES, extendColors, parseColors } from '../js/palettes.js';
 
 const sunset = PALETTES[0].colors;
 
@@ -26,4 +26,15 @@ test('more lines than palette colors repeat only once the palette is used up', (
 
 test('removing lines trims from the end', () => {
   assert.deepEqual(extendColors(sunset.slice(0, 4), 2), sunset.slice(0, 2));
+});
+
+test('hex values are read with or without #, short or long, and kept in order', () => {
+  assert.deepEqual(parseColors('  #F6C445 e4572e\n#abc,  #f6c445 '), {
+    colors: ['#f6c445', '#e4572e', '#aabbcc', '#f6c445'], invalid: [],
+  });
+  assert.deepEqual(parseColors(' '), { colors: [], invalid: [] });
+});
+
+test('words that are not hex colors are reported', () => {
+  assert.deepEqual(parseColors('#123456 red #12345 #11223344'), { colors: ['#123456'], invalid: ['red', '#12345', '#11223344'] });
 });
